@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Canvas: Arsitektur Sistem Audit Sampling</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <!-- Icons -->
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      /* Charter Style Palette */
+      --background: #f7f4ec;
+      --surface-low: #fffdf8;
+      --surface: #ece5d4;
+      --surface-high: #e3dac4;
+      
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+      
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+      
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      
+      --secondary: #2d5a4a;
+      --tertiary: #8a6a35;
+      --error: #9b2c2c;
+
+      --font-headline: 'Libre Caslon Text', Georgia, serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      
+      --rounded: 0.25rem;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--background);
+      color: var(--on-surface);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .title-band {
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2rem;
+      border-bottom: 3px solid var(--outline);
+    }
+    .kicker {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--outline);
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .title-band p {
+      color: var(--outline-variant);
+      max-width: 800px;
+      font-size: 0.95rem;
+    }
+
+    /* Main Dashboard Layout */
+    .dashboard-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Canvas Area */
+    .canvas-panel {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 2rem;
+      position: relative;
+    }
+    
+    .canvas-title {
+      font-family: var(--font-headline);
+      color: var(--primary);
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    /* Architecture Layers */
+    .layer-container {
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .layer-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--tertiary);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Nodes Grid */
+    .node-grid {
+      display: grid;
+      gap: 1rem;
+      justify-content: center;
+    }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-1 { grid-template-columns: minmax(300px, 600px); }
+
+    @media (max-width: 768px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Individual Nodes */
+    .arch-node {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .arch-node:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+    .arch-node.active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-left: 4px solid var(--primary);
+    }
+    .arch-node.danger:hover { border-color: var(--error); }
+    .arch-node.danger.active {
+      background: color-mix(in srgb, var(--error) 10%, transparent);
+      border-color: var(--error);
+      border-left: 4px solid var(--error);
+    }
+    .arch-node.success:hover { border-color: var(--secondary); }
+    .arch-node.success.active {
+      background: color-mix(in srgb, var(--secondary) 10%, transparent);
+      border-color: var(--secondary);
+      border-left: 4px solid var(--secondary);
+    }
+
+    .node-icon { color: var(--primary); margin-bottom: 0.25rem; }
+    .node-title {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .node-desc {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Connecting Arrows */
+    .flow-arrow {
+      display: flex;
+      justify-content: center;
+      color: var(--outline);
+      margin: 1rem 0;
+    }
+
+    /* Inspector Panel */
+    .inspector-panel {
+      background: var(--surface-low);
+      border: 1px solid var(--outline-variant);
+      border-top: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 1.5rem;
+      position: sticky;
+      top: 1.5rem;
+      min-height: 500px;
+    }
+    .inspector-badge {
+      display: inline-flex;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-container);
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      margin-bottom: 1rem;
+    }
+    .inspector-title {
+      font-family: var(--font-headline);
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+    .inspector-content {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      line-height: 1.7;
+    }
+    .inspector-content strong {
+      color: var(--primary);
+    }
+    .inspector-content ul {
+      margin-left: 1.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .inspector-content li {
+      margin-bottom: 0.5rem;
+    }
+    .inspector-formula {
+      background: var(--surface);
+      padding: 0.75rem;
+      border-radius: var(--rounded);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--primary);
+      border-left: 3px solid var(--tertiary);
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 300px;
+      color: var(--outline);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="title-band">
+    <div class="kicker">
+      <i data-lucide="layout-dashboard" style="width:16px; height:16px;"></i>
+      Content Studio Web Craft - Interactive Diagram
+    </div>
+    <h1>Arsitektur Sistem Audit Sampling (Chapter 17)</h1>
+    <p>
+      Multi-Tier Decision & Estimation Pipeline with Feedback Loops. Klik pada setiap node di dalam kanvas arsitektur untuk melihat dekonstruksi fungsi, formula, dan logika sistem secara interaktif.
+    </p>
+  </header>
+
+  <main class="dashboard-layout">
+    
+    <!-- Left: Interactive Canvas -->
+    <section class="canvas-panel">
+      <h2 class="canvas-title">System Architecture Blueprint</h2>
+
+      <!-- Layer 1: Foundation -->
+      <div class="layer-container">
+        <div class="layer-title">Layer 1: Foundation & Parameter Input</div>
+        <div class="node-grid grid-3">
+          <div class="arch-node" onclick="inspectNode('l1_risk')" id="node-l1_risk">
+            <i data-lucide="alert-triangle" class="node-icon"></i>
+            <div class="node-title">Risk Assessment & Audit Risk Model</div>
+            <div class="node-desc">PDR = AAR / [IR &times; CR]</div>
+          </div>
+          <div class="arch-node" onclick="inspectNode('l1_tm')" id="node-l1_tm">
+            <i data-lucide="target" class="node-icon"></i>
+            <div class="node-title">Performance Materiality</div>
+            <div class="node-desc">Penetapan Tolerable Misstatement (TM)</div>
+          </div>
+          <div class="arch-node" onclick="inspectNode('l1_pop')" id="node-l1_pop">
+            <i data-lucide="database" class="node-icon"></i>
+            <div class="node-title">Recorded Population</div>
+            <div class="node-desc">Nilai Moneter & Stratifikasi Kriteria</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow"><i data-lucide="arrow-down-circle"></i></div>
+
+      <!-- Layer 2: Processing Core -->
+      <div class="layer-container">
+        <div class="layer-title">Layer 2: Core Sampling Methodologies (Pipeline Processing)</div>
+        <div class="node-grid grid-3">
+          <div class="arch-node" onclick="inspectNode('l2_nonstat')" id="node-l2_nonstat">
+            <i data-lucide="list-ordered" class="node-icon"></i>
+            <div class="node-title">Metode A: Nonstatistical Sampling</div>
+            <div class="node-desc">14 Langkah & Point Estimate (Ratio Projection)</div>
+          </div>
+          <div class="arch-node" onclick="inspectNode('l2_mus')" id="node-l2_mus">
+            <i data-lucide="coins" class="node-icon"></i>
+            <div class="node-title">Metode B: Monetary Unit Sampling (MUS)</div>
+            <div class="node-desc">Unit $1, Sistem PPS & Upper Misstatement Bound</div>
+          </div>
+          <div class="arch-node" onclick="inspectNode('l2_vars')" id="node-l2_vars">
+            <i data-lucide="bar-chart" class="node-icon"></i>
+            <div class="node-title">Metode C: Variables Sampling</div>
+            <div class="node-desc">Distribusi Normal, Difference, Ratio, & MPU</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow"><i data-lucide="arrow-down-circle"></i></div>
+
+      <!-- Layer 3: Decision Engine -->
+      <div class="layer-container">
+        <div class="layer-title">Layer 3: Decision & Evaluation Engine</div>
+        <div class="node-grid grid-1">
+          <div class="arch-node" onclick="inspectNode('l3_decision')" id="node-l3_decision" style="text-align: center; border-width: 2px;">
+            <i data-lucide="git-pull-request" class="node-icon" style="margin: 0 auto 0.5rem;"></i>
+            <div class="node-title">Evaluasi Total Salah Saji</div>
+            <div class="node-desc">Apakah [Total Salah Saji Terproyeksi + Sampling Risk] &le; Tolerable Misstatement (TM)?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-arrow"><i data-lucide="split"></i></div>
+
+      <!-- Layer 4: Resolution & Feedback Loops -->
+      <div class="layer-container">
+        <div class="layer-title">Layer 4: Resolution & Feedback Loops</div>
+        <div class="node-grid grid-2">
+          <div class="arch-node success" onclick="inspectNode('l4_accept')" id="node-l4_accept">
+            <i data-lucide="check-circle-2" class="node-icon" style="color: var(--secondary);"></i>
+            <div class="node-title" style="color: var(--secondary);">Accept Population</div>
+            <div class="node-desc">Sistem menerima saldo tercatat disajikan secara wajar.</div>
+          </div>
+          <div class="arch-node danger" onclick="inspectNode('l4_reject')" id="node-l4_reject">
+            <i data-lucide="x-octagon" class="node-icon" style="color: var(--error);"></i>
+            <div class="node-title" style="color: var(--error);">Reject Population (Tindak Lanjut)</div>
+            <div class="node-desc">Populasi ditolak, memicu 5 opsi mitigasi dan feedback loop.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right: Dynamic Inspector Panel -->
+    <aside class="inspector-panel" id="inspector-container">
+      <div class="empty-state">
+        <i data-lucide="mouse-pointer-click" style="width:48px; height:48px; margin-bottom:1rem; opacity:0.5;"></i>
+        <h3>Menunggu Interaksi</h3>
+        <p style="font-size:0.85rem; margin-top:0.5rem;">Klik salah satu komponen arsitektur pada kanvas di sebelah kiri untuk melihat rincian spesifikasi, fungsi, dan formula.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // System Architecture Data Dictionary (Sourced directly from the uploaded reference documents)
+    const ARCH_DATA = {
+      'l1_risk': {
+        badge: 'LAYER 1: FOUNDATION',
+        title: 'Risk Assessment & Audit Risk Model',
+        content: `
+          <p>Lapisan dasar dari arsitektur. Menggunakan Model Risiko Audit untuk menentukan <strong>Planned Detection Risk (PDR)</strong> yang pada gilirannya mendikte tingkat ARIA.</p>
+          <div class="inspector-formula">PDR = Acceptable Audit Risk (AAR) / [Inherent Risk (IR) &times; Control Risk (CR)]</div>
+          <ul>
+            <li><strong>ARIA (Acceptable Risk of Incorrect Acceptance):</strong> Risiko auditor menyimpulkan saldo tidak salah saji material padahal sebenarnya iya.</li>
+            <li>Jika <em>Control Risk (CR)</em> dinilai rendah (karena kontrol efektif diuji di TOC), maka ARIA dapat ditetapkan lebih tinggi, yang secara signifikan <strong>mengurangi ukuran sampel</strong> pada pengujian saldo rinci (TDB).</li>
+          </ul>
+        `
+      },
+      'l1_tm': {
+        badge: 'LAYER 1: FOUNDATION',
+        title: 'Tolerable Misstatement (TM)',
+        content: `
+          <p><strong>Tolerable Misstatement (TM)</strong> adalah penerapan dari <em>performance materiality</em> pada prosedur sampling audit tertentu.</p>
+          <p>Dalam sistem, parameter TM berfungsi sebagai batas toleransi krusial. Penurunan (pengetatan) angka TM akan secara matematis <strong>memperbesar ukuran sampel</strong> yang diperlukan sistem untuk mencapai tingkat kepastian audit yang memadai.</p>
+        `
+      },
+      'l1_pop': {
+        badge: 'LAYER 1: FOUNDATION',
+        title: 'Recorded Population & Stratifikasi',
+        content: `
+          <p>Menentukan entitas data dasar yang akan diproses oleh sistem.</p>
+          <ul>
+            <li><strong>Populasi:</strong> Didefinisikan sebagai nilai tercatat saldo akun moneter (contoh: total Piutang Dagang).</li>
+            <li><strong>Stratifikasi:</strong> Untuk metode nonstatistik dan variabel, populasi umumnya dibagi menjadi strata (contoh: saldo > $15.000 diaudit 100%, sedangkan strata menengah dan kecil diambil sampel probabilitas) guna memprioritaskan akun bernilai material besar.</li>
+          </ul>
+        `
+      },
+      'l2_nonstat': {
+        badge: 'LAYER 2: PROCESSING CORE',
+        title: 'Metode A: Nonstatistical Sampling',
+        content: `
+          <p>Metode yang mengadaptasi 14 langkah kerja logis terstruktur (Tahap Perencanaan 1-9, Pelaksanaan 10-11, dan Evaluasi 12-14).</p>
+          <div class="inspector-formula">
+            Sample Size = (Recorded Pop &times; Confidence Factor) / TM<br><br>
+            *Confidence factor disesuaikan tingkat ARIA (misal: 1 untuk 37%, 2 untuk 14%, 3 untuk 5%)
+          </div>
+          <p><strong>Logika Evaluasi (Point Estimate):</strong></p>
+          <p>Sistem memproyeksikan salah saji sampel ke populasi menggunakan rasio tertimbang per stratum:</p>
+          <div class="inspector-formula">
+            Point Estimate = &Sigma; [ (Salah Saji Sampel Stratum / Nilai Buku Sampel Stratum) &times; Total Nilai Buku Stratum ]
+          </div>
+          <p>Akhirnya, sistem memerlukan pertimbangan kualitatif dari <em>sampling risk</em>.</p>
+        `
+      },
+      'l2_mus': {
+        badge: 'LAYER 2: PROCESSING CORE',
+        title: 'Metode B: Monetary Unit Sampling (MUS / PPS)',
+        content: `
+          <p>Metode statistik paling lazim yang memadukan atribut sampling dengan kesimpulan moneter.</p>
+          <ul>
+            <li><strong>Unit Sampling:</strong> Unik, berupa <strong>setiap 1 dolar individual ($1)</strong> dalam saldo tercatat.</li>
+            <li><strong>Probability Proportional to Size (PPS):</strong> Otomatis memprioritaskan akun bernilai besar. Akun yang melebihi interval pasti 100% terpilih.</li>
+            <li><strong>Kelemahan:</strong> Tidak efektif menguji asersi kelengkapan (omisi/saldo nol).</li>
+          </ul>
+          <div class="inspector-formula">
+            Sample Size = Confidence Factor (Tabel) / (TM % Pop)<br>
+            Sampling Interval = Nilai Buku Populasi / Sample Size
+          </div>
+          <p><strong>Upper Misstatement Bound (UMB)</strong> dihitung dari gabungan: Basic Precision + Projected Misstatements (berbasis Tainting %) + Incremental Allowance.</p>
+        `
+      },
+      'l2_vars': {
+        badge: 'LAYER 2: PROCESSING CORE',
+        title: 'Metode C: Variables Sampling',
+        content: `
+          <p>Metode berbasis distribusi normal (Central Limit Theorem) atas rata-rata sampel.</p>
+          <p><strong>3 Model Estimasi:</strong></p>
+          <ul>
+            <li><strong>Difference Estimation:</strong> Mengukur perbedaan rata-rata antara buku vs audit. Efisien jika ukuran saji tidak proporsional dengan besaran akun.</li>
+            <li><strong>Ratio Estimation:</strong> Memproyeksikan rasio salah saji. Efisien jika salah saji proporsional dengan besaran nilai akun.</li>
+            <li><strong>Mean-per-Unit (MPU):</strong> Fokus pada rata-rata nilai auditan dikali total populasi.</li>
+          </ul>
+          <div class="inspector-formula">
+            n = [ (SD* &times; (Z_A + Z_R) &times; N) / (TM - E*) ]&sup2;
+          </div>
+          <p>Output menghasilkan Computed Precision Interval (CPI) dan batas keyakinan UCL / LCL.</p>
+        `
+      },
+      'l3_decision': {
+        badge: 'LAYER 3: DECISION ENGINE',
+        title: 'Decision & Evaluation Logic',
+        content: `
+          <p>Jantung dari evaluasi sistem sampling. Sistem melakukan verifikasi komparatif terhadap nilai batas akhir (Upper Misstatement Bound pada MUS, atau UCL pada Variables) terhadap Tolerable Misstatement (TM).</p>
+          <div class="inspector-formula">
+            Apakah [Total Salah Saji Terproyeksi + Allowance for Sampling Risk] &le; Tolerable Misstatement?
+          </div>
+          <ul>
+            <li><strong>Jika YA:</strong> Populasi secara statistik diterima.</li>
+            <li><strong>Jika TIDAK:</strong> Populasi masuk status "Rejected/Unacceptable", memicu feedback loop ke Lapisan 4 untuk resolusi atau re-audit.</li>
+          </ul>
+        `
+      },
+      'l4_accept': {
+        badge: 'LAYER 4: RESOLUTION',
+        title: 'Accept Population (Diterima)',
+        content: `
+          <p>Sistem menyimpulkan bahwa berdasarkan bukti sampling, <strong>populasi dapat diterima sebagai disajikan secara wajar</strong> dalam konteks moneter (tidak ada salah saji material).</p>
+          <p>Proses audit untuk pengujian saldo rincian (TDB) atas asersi akun ini selesai, dan mendukung opini audit tanpa modifikasi (wajar tanpa pengecualian).</p>
+        `
+      },
+      'l4_reject': {
+        badge: 'LAYER 4: RESOLUTION',
+        title: 'Reject Population & 5 Opsi Mitigasi',
+        content: `
+          <p>Jika populasi ditolak, sistem menyediakan <strong>5 jalur (loops) tindak lanjut mitigasi:</strong></p>
+          <ul>
+            <li><strong>Opsi 1: Tunda (Offsetting):</strong> Tunggu pengujian area lain selesai untuk melihat jika ada salah saji berlawanan arah yang saling meng-offset.</li>
+            <li><strong>Opsi 2: Perluas Uji Spesifik:</strong> Isolasi kesalahan pada segmen tertentu, minta klien perbaiki segmen itu, dan hitung ulang proyeksi.</li>
+            <li><strong>Opsi 3: Tambah Sampel (Loop ke Layer 2):</strong> Turunkan <em>sampling error risk</em> dengan memperbesar ukuran sampel (asumsi tingkat error konstan).</li>
+            <li><strong>Opsi 4: Klien Koreksi (Loop ke Layer 1):</strong> Minta klien menelusuri 100% data dan mengoreksi, kemudian dilakukan re-audit atas populasi baru.</li>
+            <li><strong>Opsi 5: Modifikasi Opini Audit:</strong> Terbitkan opini Wajar dengan Pengecualian (Qualified) atau Tidak Wajar (Adverse) jika klien menolak perbaikan.</li>
+          </ul>
+        `
+      }
+    };
+
+    // Interaction Logic
+    function inspectNode(nodeId) {
+      // 1. Reset all active states
+      document.querySelectorAll('.arch-node').forEach(node => {
+        node.classList.remove('active');
+      });
+
+      // 2. Set active state on clicked node
+      const activeElement = document.getElementById('node-' + nodeId);
+      if (activeElement) {
+        activeElement.classList.add('active');
+      }
+
+      // 3. Update inspector content
+      const data = ARCH_DATA[nodeId];
+      const inspector = document.getElementById('inspector-container');
+      
+      if (data) {
+        inspector.innerHTML = `
+          <div class="inspector-badge">${data.badge}</div>
+          <h2 class="inspector-title">${data.title}</h2>
+          <div class="inspector-content">
+            ${data.content}
+          </div>
+        `;
+      }
+    }
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>

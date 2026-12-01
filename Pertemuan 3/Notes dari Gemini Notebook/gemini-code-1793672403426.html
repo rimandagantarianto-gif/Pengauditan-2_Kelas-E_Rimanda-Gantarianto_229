@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomi Audit Siklus Penjualan - PT Nusa Utama Distribusi</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --panel-bg: #1e293b;
+      --panel-border: #334155;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+      --accent-green: #4ade80;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', monospace, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 24px;
+      font-size: 14px;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+
+    .header-card {
+      grid-column: 1 / -1;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-title h1 {
+      font-size: 18px;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      background: #0284c7;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .main-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* SVG & Visualization Styling */
+    .svg-container {
+      width: 100%;
+      height: 320px;
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 6px;
+      position: relative;
+    }
+
+    /* Materiality Gauge */
+    .gauge-bar-bg {
+      fill: #1e293b;
+    }
+
+    .gauge-bar-val {
+      transition: width 0.4s ease;
+    }
+
+    /* Controls & Selectors */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .btn-tab {
+      background: #1e293b;
+      border: 1px solid var(--panel-border);
+      color: var(--text-muted);
+      padding: 8px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .btn-tab.active {
+      background: var(--accent-cyan);
+      color: #0f172a;
+      font-weight: bold;
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-tab.danger {
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    .btn-tab.danger.active {
+      background: var(--accent-red);
+      color: white;
+    }
+
+    /* Interactive Slider */
+    .control-group {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    /* Telemetry & Readouts */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .telemetry-item {
+      background: #162032;
+      padding: 10px;
+      border-radius: 4px;
+      border-left: 3px solid var(--accent-cyan);
+    }
+
+    .telemetry-item.warning {
+      border-left-color: var(--accent-amber);
+    }
+
+    .telemetry-item.danger {
+      border-left-color: var(--accent-red);
+    }
+
+    .telemetry-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .telemetry-value {
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
+    /* Status Opinion Box */
+    .opinion-box {
+      padding: 14px;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .opinion-unmodified {
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .opinion-adverse {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #162032;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- HEADER -->
+    <div class="header-card">
+      <div class="header-title">
+        <h1>INSTRUMEN ANATOMI AUDIT: SIKLUS PENJUALAN & PENAGIHAN</h1>
+        <p>Entitas: PT Nusa Utama Distribusi | Ref: KKP Index C.100 & Arens Chapter 14</p>
+      </div>
+      <div>
+        <span class="badge">SA 320 & SA 705 COMPLIANT</span>
+      </div>
+    </div>
+
+    <!-- MAIN VISUALIZATION PANEL -->
+    <div class="main-panel">
+      <div class="card-title">
+        <span>Uji Instrumen Anatomi Transaksi Penjualan (Desember 2023)</span>
+        <span id="fig-index">FIG 01: RIG PENJUALAN</span>
+      </div>
+
+      <!-- ISOMETRIC / TECHNICAL SVG CANVAS -->
+      <div class="svg-container">
+        <svg id="anatomy-svg" width="100%" height="100%" viewBox="0 0 700 300">
+          <!-- Base Grid & Plate -->
+          <polygon points="100,220 350,280 600,220 350,160" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+          <polygon points="100,220 350,280 350,290 100,230" fill="#0f172a" stroke="#334155"/>
+          <polygon points="350,280 600,220 600,230 350,290" fill="#162032" stroke="#334155"/>
+
+          <!-- Calibration Rails -->
+          <line x1="180" y1="200" x2="430" y2="260" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4"/>
+          <line x1="270" y1="180" x2="520" y2="240" stroke="#38bdf8" stroke-width="3" stroke-dasharray="4"/>
+
+          <!-- Isometric Carriages / Test Blocks -->
+          <g id="test-rig-carriage" transform="translate(0,0)">
+            <!-- Base Carriage Block -->
+            <polygon points="300,180 380,200 380,180 300,160" fill="#38bdf8" opacity="0.8"/>
+            <polygon points="380,200 420,190 420,170 380,180" fill="#0284c7"/>
+            <polygon points="300,160 380,180 420,170 340,150" fill="#7dd3fc"/>
+
+            <!-- Dial Gauge Cylinder -->
+            <g class="dial-gauge">
+              <path d="M350,130 L370,135 L370,165 L350,160 Z" fill="#475569"/>
+              <ellipse cx="360" cy="130" rx="20" ry="10" fill="#64748b" stroke="#38bdf8" stroke-width="2"/>
+              <!-- Dial Needle -->
+              <line id="needle" x1="360" y1="130" x2="370" y2="125" stroke="#f87171" stroke-width="3"/>
+            </g>
+          </g>
+
+          <!-- Indicator Labels inside SVG -->
+          <text x="120" y="250" fill="#94a3b8" font-size="11" font-family="monospace">RAIL A: VERIFIKASI BL</text>
+          <text x="450" y="250" fill="#94a3b8" font-size="11" font-family="monospace">RAIL B: LIMIT KREDIT</text>
+          <text x="310" y="80" id="svg-status-text" fill="#38bdf8" font-size="13" font-weight="bold" font-family="monospace">INSPEKSI: INV-2023-8801</text>
+        </svg>
+      </div>
+
+      <!-- TRANSACTION TAB SELECTOR -->
+      <div>
+        <div class="card-title">Pilih Sampel Transaksi Faktur Penjualan:</div>
+        <div class="selector-grid">
+          <button class="btn-tab active" onclick="selectTx(0)">INV-8801<br><small>Rp 450M</small></button>
+          <button class="btn-tab danger" onclick="selectTx(1)">INV-8802<br><small>Rp 750M</small></button>
+          <button class="btn-tab" onclick="selectTx(2)">INV-8803<br><small>Rp 320M</small></button>
+          <button class="btn-tab danger" onclick="selectTx(3)">INV-8804<br><small>Rp 500M</small></button>
+          <button class="btn-tab" onclick="selectTx(4)">INV-8805<br><small>Rp 280M</small></button>
+        </div>
+      </div>
+
+      <!-- TRANSACTION DETAIL TABLE -->
+      <div class="card">
+        <div class="card-title">Detail Hasil Pengujian Substantif (<em>Substantive Test Details</em>)</div>
+        <table>
+          <thead>
+            <tr>
+              <th>Pelanggan</th>
+              <th>Status Pengiriman (BL)</th>
+              <th>Asersi Arens (Bab 14)</th>
+              <th>Temuan / Defisiensi Audit</th>
+              <th>Usulan AJE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="detail-cust">RS Medika Utama</td>
+              <td id="detail-bl">BL-23-9901 (22/12/2023)</td>
+              <td id="detail-assertion">Keterjadian & Pisah Batas</td>
+              <td id="detail-finding">Dokumen lengkap, pengiriman sah 2023.</td>
+              <td id="detail-aje">Tidak Ada AJE</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SIDEBAR / CONTROL PANEL -->
+    <div class="side-panel">
+      <!-- AMBANG MATERIALITAS CARD -->
+      <div class="card">
+        <div class="card-title">Ambang Materialitas (SA 320)</div>
+        <div class="telemetry-grid">
+          <div class="telemetry-item">
+            <div class="telemetry-label">Planning Mat. (PM)</div>
+            <div class="telemetry-value" style="color: var(--accent-cyan);">Rp 300 Juta</div>
+          </div>
+          <div class="telemetry-item warning">
+            <div class="telemetry-label">Performance (TE)</div>
+            <div class="telemetry-value" style="color: var(--accent-amber);">Rp 150 Juta</div>
+          </div>
+        </div>
+
+        <!-- Materiality Bar Visual -->
+        <div style="margin-top: 15px;">
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-bottom:4px;">
+            <span>Akumulasi Salah Saji: <b id="misstatement-text" style="color:var(--accent-red);">Rp 1.250M</b></span>
+          </div>
+          <svg width="100%" height="16">
+            <rect class="gauge-bar-bg" x="0" y="0" width="100%" height="12" rx="3"/>
+            <!-- Marker for PM (300M out of max 1500M = 20%) -->
+            <line x1="24%" y1="0" x2="24%" y2="12" stroke="#fbbf24" stroke-width="2"/>
+            <!-- Fill for Misstatement (1250M out of 1500M = 83.3%) -->
+            <rect id="gauge-fill" class="gauge-bar-val" x="0" y="0" width="83.3%" height="12" rx="3" fill="#f87171"/>
+          </svg>
+          <div style="font-size: 9px; color: var(--text-muted); text-align: right; margin-top:2px;">
+            Garis Kuning: PM (Rp 300M)
+          </div>
+        </div>
+      </div>
+
+      <!-- SIMULASI MANAJEMEN AJE & OPINI -->
+      <div class="card">
+        <div class="card-title">Simulasi Respon Manajemen</div>
+        <p style="font-size: 11px; color: var(--text-muted);">
+          Tingkat Persetujuan AJE oleh Manajemen PT Nusa Utama Distribusi:
+        </p>
+
+        <div class="control-group">
+          <input type="range" id="aje-slider" min="0" max="100" value="0" oninput="updateOpinion()">
+          <div style="display: flex; justify-content: space-between; font-size: 11px;">
+            <span>Menolak (0%)</span>
+            <span id="slider-val" style="font-weight:bold; color:var(--accent-cyan);">0% Diterima</span>
+            <span>Menerima (100%)</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <div class="card-title">Formulasi Opini Final (SA 705)</div>
+          <div id="opinion-display" class="opinion-box opinion-adverse">
+            OPINI TIDAK WAJAR<br><small>(ADVERSE OPINION)</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- REKAPITULASI AJE CARD -->
+      <div class="card">
+        <div class="card-title">Ringkasan Usulan AJE</div>
+        <div style="font-size: 11px; line-height: 1.6; color: var(--text-muted);">
+          • <b>AJE 1 & 1a:</b> Koreksi Pendapatan Prematur (Rp 750M)<br>
+          • <b>AJE 2:</b> Eliminasi Penjualan Fiktif (Rp 500M)<br>
+          • <b>AJE 3:</b> Cadangan Kerugian Piutang / CKPN (Rp 32M)<br>
+          <hr style="border-color: var(--panel-border); margin: 8px 0;">
+          <b style="color: var(--text-main);">Total Adjustment: Rp 1.882.000.000</b>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DATA MODEL UNTUK INSPEKSI AUDIT (Arens Bab 14 & KKP)
+    const transactions = [
+      {
+        inv: "INV-2023-8801",
+        cust: "RS Medika Utama",
+        bl: "BL-23-9901 (22/12/2023)",
+        assertion: "Keterjadian & Pisah Batas",
+        finding: "Dokumen lengkap, pengiriman fisik sah dalam tahun 2023.",
+        aje: "Tidak Ada AJE (Sesuai)",
+        color: "#38bdf8",
+        needleX: 370,
+        needleY: 125
+      },
+      {
+        inv: "INV-2023-8802",
+        cust: "PT Sehat Bersama",
+        bl: "BL-24-0012 (03/01/2024)",
+        assertion: "Pisah Batas (Cutoff) / PSAK 72",
+        finding: "Pengakuan pendapatan prematur. Barang baru dikirim Januari 2024.",
+        aje: "AJE 1 (Kredit Penjualan Rp 750M) & AJE 1a (HPP Rp 600M)",
+        color: "#f87171",
+        needleX: 345,
+        needleY: 115
+      },
+      {
+        inv: "INV-2023-8803",
+        cust: "Klinik Bina Sejahtera",
+        bl: "BL-23-9915 (29/12/2023)",
+        assertion: "Akurasi & Penilaian / PSAK 71",
+        finding: "Melampaui limit kredit tanpa otorisasi Manajer Kredit.",
+        aje: "AJE 3 (Tambahan CKPN Rp 32M)",
+        color: "#fbbf24",
+        needleX: 365,
+        needleY: 120
+      },
+      {
+        inv: "INV-2023-8804",
+        cust: "Apotek Farma Mandiri",
+        bl: "TIDAK ADA (Missing Document)",
+        assertion: "Keterjadian (Occurrence) / SA 240 Fraud",
+        finding: "Indikasi Penjualan Fiktif tanpa Surat Jalan / Bill of Lading.",
+        aje: "AJE 2 (Eliminasi Penjualan Rp 500M)",
+        color: "#f87171",
+        needleX: 340,
+        needleY: 110
+      },
+      {
+        inv: "INV-2023-8805",
+        cust: "RS Kusuma Hospital",
+        bl: "BL-23-9920 (31/12/2023)",
+        assertion: "Kelengkapan & Pisah Batas",
+        finding: "Transaksi sah, pengiriman dan penagihan tepat waktu.",
+        aje: "Tidak Ada AJE (Sesuai)",
+        color: "#38bdf8",
+        needleX: 370,
+        needleY: 125
+      }
+    ];
+
+    function selectTx(index) {
+      const tx = transactions[index];
+
+      // Update Active Button
+      const buttons = document.querySelectorAll('.btn-tab');
+      buttons.forEach((btn, i) => {
+        if (i === index) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      // Update Table Details
+      document.getElementById('detail-cust').innerText = tx.cust;
+      document.getElementById('detail-bl').innerText = tx.bl;
+      document.getElementById('detail-assertion').innerText = tx.assertion;
+      document.getElementById('detail-finding').innerText = tx.finding;
+      document.getElementById('detail-aje').innerText = tx.aje;
+
+      // Update Visual Needle & SVG Status
+      document.getElementById('svg-status-text').innerText = "INSPEKSI: " + tx.inv;
+      document.getElementById('svg-status-text').setAttribute("fill", tx.color);
+      document.getElementById('fig-index').innerText = "FIG 0" + (index + 1) + ": " + tx.inv;
+
+      const needle = document.getElementById('needle');
+      needle.setAttribute("x2", tx.needleX);
+      needle.setAttribute("y2", tx.needleY);
+    }
+
+    function updateOpinion() {
+      const val = document.getElementById('aje-slider').value;
+      document.getElementById('slider-val').innerText = val + "% Diterima";
+
+      const opinionBox = document.getElementById('opinion-display');
+      const gaugeFill = document.getElementById('gauge-fill');
+      const misstatementText = document.getElementById('misstatement-text');
+
+      // Calculate remaining misstatement based on AJE acceptance ratio
+      const totalInitialMisstatement = 1250; // In Millions
+      const uncorrectedMisstatement = Math.round(totalInitialMisstatement * (1 - (val / 100)));
+
+      misstatementText.innerText = "Rp " + uncorrectedMisstatement + " Juta";
+      gaugeFill.style.width = Math.min((uncorrectedMisstatement / 1500) * 100, 100) + "%";
+
+      // Logic Opinion SA 705 (PM threshold = 300M)
+      if (uncorrectedMisstatement <= 300) {
+        opinionBox.className = "opinion-box opinion-unmodified";
+        opinionBox.innerHTML = "OPINI WAJAR TANPA PENGECUALIAN<br><small>(UNMODIFIED OPINION WITH EOM)</small>";
+        gaugeFill.setAttribute("fill", "#4ade80");
+      } else {
+        opinionBox.className = "opinion-box opinion-adverse";
+        opinionBox.innerHTML = "OPINI TIDAK WAJAR<br><small>(ADVERSE OPINION - MATERIAL & PERVASIVE)</small>";
+        gaugeFill.setAttribute("fill", "#f87171");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Living Book: Anatomi Audit Siklus Penjualan PT Nusa Utama Distribusi</title>
+  <style>
+    :root {
+      --paper-bg: #fdfbf7;
+      --paper-page: #f4ede2;
+      --ink-main: #2b2b2b;
+      --ink-muted: #666666;
+      --accent-cyan: #0284c7;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+      --accent-green: #16a34a;
+      --desk-bg: #1e293b;
+      --card-border: #d6c7b2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Georgia, serif;
+    }
+
+    body {
+      background-color: var(--desk-bg);
+      color: var(--ink-main);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* HEADER CONTROLS */
+    .toolbar {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+
+    .toolbar h1 {
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-tool {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .btn-tool:hover {
+      background: #0284c7;
+    }
+
+    /* 3D BOOK CONTAINER */
+    .book-stage {
+      perspective: 1500px;
+      width: 100%;
+      max-width: 1100px;
+      height: 620px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .book {
+      width: 100%;
+      height: 100%;
+      background: var(--paper-bg);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 100px rgba(0, 0, 0, 0.05);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 4px solid #8c6d46;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* PAGE STYLING */
+    .page {
+      padding: 30px;
+      height: 100%;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .page-left {
+      border-right: 2px solid #dcd1c4;
+      background: linear-gradient(to right, #ebdcd0 0%, var(--paper-bg) 5%);
+    }
+
+    .page-right {
+      background: linear-gradient(to left, #ebdcd0 0%, var(--paper-bg) 5%);
+    }
+
+    /* TYPOGRAPHY & ANNOTATIONS */
+    h2 {
+      font-size: 18px;
+      color: #8c6d46;
+      border-bottom: 2px solid #8c6d46;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 14px;
+      color: var(--accent-cyan);
+      margin: 10px 0 6px 0;
+    }
+
+    p, li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-main);
+      margin-bottom: 8px;
+    }
+
+    .sticky-note {
+      background: #fef08a;
+      color: #713f12;
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1);
+      transform: rotate(-1deg);
+      margin: 12px 0;
+      border-left: 4px solid #ca8a04;
+    }
+
+    /* INTERACTIVE POP-UP MODELS (RIGHT PAGE) */
+    .pop-up-box {
+      background: var(--paper-page);
+      border: 2px dashed var(--card-border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      position: relative;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.03);
+    }
+
+    /* LIFT THE FLAP MECHANIC */
+    .flap-container {
+      margin-top: 10px;
+      background: #e2d9cc;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #c5b8a5;
+    }
+
+    .flap-btn {
+      width: 100%;
+      background: #8c6d46;
+      color: white;
+      padding: 8px;
+      text-align: left;
+      border: none;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .flap-content {
+      display: none;
+      padding: 10px;
+      background: #fff;
+      font-size: 12px;
+      color: #1e293b;
+      border-top: 1px dashed #c5b8a5;
+    }
+
+    /* NAVIGATION BAR */
+    .nav-bar {
+      margin-top: 15px;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      color: white;
+      font-size: 14px;
+    }
+
+    .btn-nav {
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* GAUGE & SLIDER STYLES */
+    input[type=range] {
+      width: 100%;
+      accent-color: var(--accent-cyan);
+    }
+
+    .badge-tag {
+      background: #0284c7;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    /* QUIZ STYLES */
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: white;
+      border: 1px solid #ccc;
+      padding: 8px;
+      margin: 4px 0;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .quiz-option:hover {
+      background: #e0f2fe;
+    }
+
+    /* TEACHER MODE FULLSCREEN OVERLAY */
+    body.teacher-mode .page-left {
+      display: none;
+    }
+
+    body.teacher-mode .book {
+      grid-template-columns: 1fr;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP TOOLBAR -->
+  <div class="toolbar">
+    <h1>📖 LIVING BOOK: AUDIT SIKLUS PENJUALAN (PT NUSA UTAMA DISTRIBUSI)</h1>
+    <div class="toolbar-btns">
+      <button class="btn-tool" onclick="toggleAudio()" id="audio-btn">🔊 SUARA: ON</button>
+      <button class="btn-tool" onclick="toggleTeacherMode()">👨‍🏫 MODES GURU</button>
+    </div>
+  </div>
+
+  <!-- 3D BOOK STAGE -->
+  <div class="book-stage">
+    <div class="book" id="book-content">
+      <!-- Diberi konten oleh JavaScript -->
+    </div>
+  </div>
+
+  <!-- NAVIGATION CONTROLS -->
+  <div class="nav-bar">
+    <button class="btn-nav" id="prev-btn" onclick="changeChapter(-1)">◄ Bab Sebelumnya</button>
+    <span id="chapter-indicator">Bab 1 dari 5</span>
+    <button class="btn-nav" id="next-btn" onclick="changeChapter(1)">Bab Selanjutnya ►</button>
+  </div>
+
+  <script>
+    // AUDIO SYNTHESIZER (WEB AUDIO API FOR PAGE FLIP SOUND)
+    let audioEnabled = true;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playFlipSound() {
+      if (!audioEnabled) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const bufferSize = audioCtx.sampleRate * 0.1;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 800;
+
+      noise.connect(filter);
+      filter.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      document.getElementById('audio-btn').innerText = audioEnabled ? "🔊 SUARA: ON" : "🔇 SUARA: OFF";
+    }
+
+    function toggleTeacherMode() {
+      document.body.classList.toggle('teacher-mode');
+    }
+
+    // CHAPTER DATA STRUCTURE (5 CHAPTERS)
+    const chapters = [
+      {
+        title: "BAB 1: FENOMENA AUDIT & AMBANG MATERIALITAS (SA 320)",
+        left: `
+          <h2>Fenomena Audit & Penilaian Materialitas</h2>
+          <p>Dalam audit atas PT Nusa Utama Distribusi, auditor menetapkan materialitas awal berdasarkan Laba Sebelum Pajak (EBT) Unaudited sebesar <bdi dir="ltr">Rp 6.000.000.000</bdi>.</p>
+          
+          <h3>Kalkulasi Batas Materialitas (SA 320):</h3>
+          <ul>
+            <li><b>Planning Materiality (PM)</b>: <bdi dir="ltr">5% × Rp 6.000M = Rp 300.000.000</bdi></li>
+            <li><b>Performance Materiality (TE)</b>: <bdi dir="ltr">50% × PM = Rp 150.000.000</bdi></li>
+            <li><b>Trivial Threshold (SUM)</b>: <bdi dir="ltr">5% × TE = Rp 7.500.000</bdi></li>
+          </ul>
+
+          <div class="sticky-note">
+            📌 <b>Matriks SA 450</b>: Salah saji &gt; <bdi dir="ltr">Rp 150.000.000</bdi> WAJIB diterbitkan Usulan Penyesuaian Audit (Proposed AJE)!
+          </div>
+        `,
+        right: `
+          <div class="pop-up-box">
+            <h3>POP-UP MODEL: MATERIALITY GAUGE</h3>
+            <p>Geser nilai salah saji untuk menguji tingkat materialitas:</p>
+            <input type="range" min="0" max="500" value="200" id="mat-slider" oninput="updateGauge(this.value)">
+            <div style="margin-top:10px; font-weight:bold; font-size:12px;">
+              Nilai Salah Saji: <span id="mat-val" style="color:var(--accent-cyan);"><bdi dir="ltr">Rp 200 Juta</bdi></span><br>
+              Status Evaluasi: <span id="mat-status" class="badge-tag" style="background:var(--accent-amber);">PERFORMANCE MATERIALITY (TE)</span>
+            </div>
+          </div>
+
+          <div class="flap-container">
+            <button class="flap-btn" onclick="toggleFlap(this)">🙈 TEBAK LALU SINGKAP: Miskonsepsi Opini <span>▼</span></button>
+            <div class="flap-content">
+              <b>Pertanyaan:</b> Apakah kesalahan <bdi dir="ltr">Rp 200 Juta</bdi> otomatis membuat opini menjadi Tidak Wajar?<br><br>
+              <b>Jawaban:</b> TIDAK OTOMATIS! Selama Manajemen menerima AJE yang diusulkan auditor, opini tetap Wajar Tanpa Pengecualian. Opini Tidak Wajar (Adverse) hanya diterbitkan jika Manajemen MENOLAK AJE.
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "BAB 2: EVALUASI PENGENDALIAN INTERNAL / TOC (ARENS BAB 14)",
+        left: `
+          <h2>Pengujian Pengendalian Internal (TOC)</h2>
+          <p>Berdasarkan pengujian alur kerja sistem ERP Klien (Arens Bab 14), ditemukan defisiensi signifikan pada sistem penjualan:</p>
+          
+          <h3>Temuan Walkthrough Test:</h3>
+          <ol>
+            <li><b>Kegagalan Otorisasi Kredit</b>: ERP meloloskan transaksi yang melampaui limit kredit tanpa approval Manajer Kredit.</li>
+            <li><b>Celah Verifikasi</b>: Kurangnya verifikasi independen antara tanggal Bill of Lading (BL) dan Faktur Penjualan.</li>
+          </ol>
+
+          <div class="sticky-note">
+            ⚠️ <b>Control Risk (CR) = HIGH</b>. Auditor wajib memperluas pengujian substantif transaksi secara detail!
+          </div>
+        `,
+        right: `
+          <div class="pop-up-box">
+            <h3>POP-UP MODEL: 3-WAY MATCH DOCUMENT VERIFIER</h3>
+            <p>Uji kesesuaian dokumen transaksi penjualan:</p>
+            <div style="font-size:12px; line-height:1.8;">
+              <label><input type="checkbox" id="doc1" checked onclick="checkMatch()"> Sales Order (SO) Terotorisasi</label><br>
+              <label><input type="checkbox" id="doc2" onclick="checkMatch()"> Bill of Lading (BL) / Surat Jalan Sah</label><br>
+              <label><input type="checkbox" id="doc3" checked onclick="checkMatch()"> Faktur Penjualan (Sales Invoice)</label>
+            </div>
+            <div id="match-result" style="margin-top:10px; padding:6px; background:#fee2e2; color:#dc2626; font-size:11px; font-weight:bold; border-radius:4px;">
+              ❌ GAGAL MATCHING: Terindikasi Penjualan Fiktif / Non-Delivery!
+            </div>
+          </div>
+
+          <div class="flap-container">
+            <button class="flap-btn" onclick="toggleFlap(this)">🙈 TEBAK LALU SINGKAP: Bukti Keterjadian <span>▼</span></button>
+            <div class="flap-content">
+              <b>Pertanyaan:</b> Apakah Faktur dan Sales Order cukup membuktikan penjualan telah terjadi (Occurrence)?<br><br>
+              <b>Jawaban:</b> TIDAK! Penjualan hanya sah jika didukung oleh Bill of Lading / Surat Jalan yang membuktikan penyerahan fisik barang kepada pembeli (PSAK 72).
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "BAB 3: SAMPLING PENGUJIAN SUBSTANTIF TRANSAKSI (DESEMBER 2023)",
+        left: `
+          <h2>Hasil Sampling Transaksi Penjualan</h2>
+          <p>Pengujian rincian transaksi penjualan bulan Desember 2023 mengungkapkan temuan berikut:</p>
+          <table style="width:100%; font-size:10px; border-collapse:collapse; margin-top:8px;" border="1" cellpadding="4">
+            <tr style="background:#e2d9cc;">
+              <th>No. Invoice</th>
+              <th>Nilai</th>
+              <th>Dokumen BL</th>
+              <th>Status Audit</th>
+            </tr>
+            <tr>
+              <td>INV-8801</td>
+              <td><bdi dir="ltr">Rp 450M</bdi></td>
+              <td>BL Valid</td>
+              <td>Valid</td>
+            </tr>
+            <tr style="background:#fee2e2;">
+              <td>INV-8802</td>
+              <td><bdi dir="ltr">Rp 750M</bdi></td>
+              <td>BL 03/01/24</td>
+              <td>Premature Revenue</td>
+            </tr>
+            <tr style="background:#fef3c7;">
+              <td>INV-8803</td>
+              <td><bdi dir="ltr">Rp 320M</bdi></td>
+              <td>BL Valid</td>
+              <td>Over Credit Limit</td>
+            </tr>
+            <tr style="background:#fee2e2;">
+              <td>INV-8804</td>
+              <td><bdi dir="ltr">Rp 500M</bdi></td>
+              <td>Tidak Ada</td>
+              <td>Penjualan Fiktif</td>
+            </tr>
+          </table>
+        `,
+        right: `
+          <div class="pop-up-box">
+            <h3>POP-UP MODEL: CUTOFF INSPECTION DIAL</h3>
+            <p>Pilih Transaksi untuk Melihat Dial Inspeksi:</p>
+            <select onchange="inspectTx(this.value)" style="width:100%; padding:6px; font-size:12px;">
+              <option value="8801">INV-8801 (RS Medika)</option>
+              <option value="8802">INV-8802 (PT Sehat Bersama) - Rp 750M</option>
+              <option value="8804">INV-8804 (Apotek Farma) - Rp 500M</option>
+            </select>
+            <div id="cutoff-details" style="margin-top:10px; font-size:11px; background:#fff; padding:8px; border-radius:4px;">
+              <b>Status:</b> Transaksi Valid. Barang diterima pembeli tahun 2023.
+            </div>
+          </div>
+
+          <div class="flap-container">
+            <button class="flap-btn" onclick="toggleFlap(this)">🙈 TEBAK LALU SINGKAP: Aturan FOB Destination <span>▼</span></button>
+            <div class="flap-content">
+              <b>Pertanyaan:</b> Jika barang dikirim 3 Jan 2024 dengan FOB Destination, kapan pendapatan diakui?<br><br>
+              <b>Jawaban:</b> Pendapatan BARU diakui pada tahun 2024 saat barang sampai di lokasi pembeli. Mencatatnya di 2023 adalah Salah Saji Pisah Batas (Cutoff Misstatement)!
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "BAB 4: REKAPITULASI JURNAL PENYESUAIAN AUDIT (PROPOSED AJE)",
+        left: `
+          <h2>Proposed Adjusting Journal Entries (AJE)</h2>
+          <p>Auditor mengusulkan penyesuaian untuk mengoreksi salah saji material:</p>
+          <div style="font-size:10px; font-family:monospace; background:#fff; padding:8px; border:1px solid #ccc; line-height:1.4;">
+            1. AJE 1: Premature Revenue<br>
+            &nbsp;&nbsp;Dr. Pendapatan Penjualan ... <bdi dir="ltr">Rp 750M</bdi><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Cr. Piutang Usaha .......... <bdi dir="ltr">Rp 750M</bdi><br><br>
+            2. AJE 1a: Koreksi Persediaan<br>
+            &nbsp;&nbsp;Dr. Persediaan Barang ...... <bdi dir="ltr">Rp 600M</bdi><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Cr. HPP ................. <bdi dir="ltr">Rp 600M</bdi><br><br>
+            3. AJE 2: Penjualan Fiktif<br>
+            &nbsp;&nbsp;Dr. Pendapatan Penjualan ... <bdi dir="ltr">Rp 500M</bdi><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;Cr. Piutang Usaha .......... <bdi dir="ltr">Rp 500M</bdi>
+          </div>
+        `,
+        right: `
+          <div class="pop-up-box">
+            <h3>POP-UP MODEL: NERACA TIMBANGAN AJE</h3>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:12px; margin-top:10px;">
+              <div>TOTAL DEBET:<br><span style="color:var(--accent-cyan);"><bdi dir="ltr">Rp 1.882.000.000</bdi></span></div>
+              <div>TOTAL KREDIT:<br><span style="color:var(--accent-cyan);"><bdi dir="ltr">Rp 1.882.000.000</bdi></span></div>
+            </div>
+            <div style="text-align:center; margin-top:10px; background:#dcfce7; color:#15803d; padding:4px; font-weight:bold; font-size:11px; border-radius:4px;">
+              BALANCED & RECONCILED
+            </div>
+          </div>
+
+          <div class="flap-container">
+            <button class="flap-btn" onclick="toggleFlap(this)">🙈 TEBAK LALU SINGKAP: Matching Principle <span>▼</span></button>
+            <div class="flap-content">
+              <b>Pertanyaan:</b> Mengapa pembatalan penjualan prematur wajib diikuti pengembalian persediaan (AJE 1a)?<br><br>
+              <b>Jawaban:</b> Karena sesuai Matching Principle & PSAK 14, jika penjualan dibatalkan karena barang belum terkirim, HPP tidak boleh diakui dan barang harus dikembalikan ke nilai persediaan!
+            </div>
+          </div>
+        `
+      },
+      {
+        title: "BAB 5: SIMULASI OPINI AUDIT & CHALLENGE MODE (SA 705)",
+        left: `
+          <h2>Formulasi Opini Audit SA 705</h2>
+          <p>Total Salah Saji Teridentifikasi = <bdi dir="ltr">Rp 1.250.000.000</bdi> (Sangat Melebihi PM <bdi dir="ltr">Rp 300M</bdi>).</p>
+          
+          <h3>Matriks Keputusan Opini:</h3>
+          <ul>
+            <li><b>Skenario A (Manajemen Menerima AJE)</b>: <b>Wajar Tanpa Pengecualian (Unmodified Opinion)</b> dengan paragraf Emphasis of Matter.</li>
+            <li><b>Skenario B (Manajemen Menolak AJE)</b>: <b>TIDAK WAJAR (ADVERSE OPINION)</b> karena dampak salah saji Material & Pervasif.</li>
+          </ul>
+        `,
+        right: `
+          <div class="pop-up-box">
+            <h3>CHALLENGE MODE: UJI MANDIRI AUDITOR</h3>
+            <div id="quiz-box">
+              <p><b>Soal:</b> Transaksi INV-8804 sebesar <bdi dir="ltr">Rp 500M</bdi> tidak memiliki Surat Jalan / BL. Asersi manakah yang dilanggar?</p>
+              <button class="quiz-option" onclick="answerQuiz(false)">A. Kelengkapan (Completeness)</button>
+              <button class="quiz-option" onclick="answerQuiz(true)">B. Keterjadian (Occurrence)</button>
+              <button class="quiz-option" onclick="answerQuiz(false)">C. Klasifikasi (Classification)</button>
+              <div id="quiz-result" style="margin-top:8px; font-weight:bold; font-size:11px;"></div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentChapter = 0;
+
+    function renderChapter() {
+      // Bunyi hanya diputar jika pengguna sudah berinteraksi (menghindari warning autoplay browser)
+      if (audioCtx && audioCtx.state === 'running') {
+        playFlipSound();
+      }
+
+      const ch = chapters[currentChapter];
+      const book = document.getElementById('book-content');
+
+      book.innerHTML = `
+        <div class="page page-left">
+          <h2>${ch.title}</h2>
+          ${ch.left}
+        </div>
+        <div class="page page-right">
+          ${ch.right}
+        </div>
+      `;
+
+      document.getElementById('chapter-indicator').innerText = `Bab ${currentChapter + 1} dari ${chapters.length}`;
+      document.getElementById('prev-btn').disabled = (currentChapter === 0);
+      document.getElementById('next-btn').disabled = (currentChapter === chapters.length - 1);
+    }
+
+    function changeChapter(dir) {
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      playFlipSound();
+      currentChapter += dir;
+      renderChapter();
+    }
+
+    function toggleFlap(btn) {
+      const content = btn.nextElementSibling;
+      const arrow = btn.querySelector('span');
+      if (content.style.display === "block") {
+        content.style.display = "none";
+        arrow.innerText = "▼";
+      } else {
+        content.style.display = "block";
+        arrow.innerText = "▲";
+      }
+    }
+
+    function updateGauge(val) {
+      document.getElementById('mat-val').innerHTML = `<bdi dir="ltr">Rp ${val} Juta</bdi>`;
+      const status = document.getElementById('mat-status');
+
+      if (val <= 150) {
+        status.innerText = "TRIVIAL / PERFORMANCE MAT.";
+        status.style.background = "var(--accent-green)";
+      } else if (val <= 300) {
+        status.innerText = "PERFORMANCE MATERIALITY (TE)";
+        status.style.background = "var(--accent-amber)";
+      } else {
+        status.innerText = "MATERIAL & PERVASIVE (> PM)";
+        status.style.background = "var(--accent-red)";
+      }
+    }
+
+    function checkMatch() {
+      const d1 = document.getElementById('doc1').checked;
+      const d2 = document.getElementById('doc2').checked;
+      const d3 = document.getElementById('doc3').checked;
+      const res = document.getElementById('match-result');
+
+      if (d1 && d2 && d3) {
+        res.innerHTML = "✅ MATCHING VALID: Transaksi Penjualan Sah & Terverifikasi!";
+        res.style.background = "#dcfce7";
+        res.style.color = "#15803d";
+      } else {
+        res.innerHTML = "❌ GAGAL MATCHING: Terindikasi Penjualan Fiktif / Non-Delivery!";
+        res.style.background = "#fee2e2";
+        res.style.color = "#dc2626";
+      }
+    }
+
+    function inspectTx(val) {
+      const box = document.getElementById('cutoff-details');
+      if (val === "8801") {
+        box.innerHTML = "<b>Status:</b> Transaksi Valid. Barang diterima pembeli 22/12/2023.";
+      } else if (val === "8802") {
+        box.innerHTML = "<b style='color:red;'>Status: Premature Revenue!</b> Barang baru dikirim 03/01/2024. Wajib AJE 1 & 1a!";
+      } else if (val === "8804") {
+        box.innerHTML = "<b style='color:red;'>Status: Fraud / Penjualan Fiktif!</b> Tidak ada bukti pengiriman BL. Wajib AJE 2!";
+      }
+    }
+
+    function answerQuiz(isCorrect) {
+      const res = document.getElementById('quiz-result');
+      if (isCorrect) {
+        res.innerHTML = "🎉 BENAR! Pencatatan penjualan tanpa Surat Jalan/BL melanggar asersi Keterjadian (Occurrence).";
+        res.style.color = "var(--accent-green)";
+      } else {
+        res.innerHTML = "❌ SALAH. Coba lagi! Ingat bahwa Surat Jalan membuktikan bahwa transaksi benar-benar terjadi.";
+        res.style.color = "var(--accent-red)";
+      }
+    }
+
+    // INITIAL RENDER
+    renderChapter();
+  </script>
+</body>
+</html>
